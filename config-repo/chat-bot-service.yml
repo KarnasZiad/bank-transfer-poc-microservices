@@ -1,0 +1,5 @@
+server:
+  port: 8083
+
+chatbot:
+  docs-path: ${CHATBOT_DOCS_PATH:../bank-docs}

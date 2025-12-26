@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: virement-service
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  cloud:
+    config:
+      username: ${CONFIG_USER:configuser}
+      password: ${CONFIG_PASS:configpass}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

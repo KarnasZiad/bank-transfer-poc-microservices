@@ -1,0 +1,94 @@
+services:
+  config-service:
+    build:
+      context: ..
+      dockerfile: devops/docker/config-service/Dockerfile
+    container_name: bank-poc-config-service
+    ports:
+      - "8888:8888"
+    environment:
+      # sécurise l'accès au config-server (utilisé par les autres services)
+      CONFIG_USER: config
+      CONFIG_PASS: config
+      # repo de config monté dans le conteneur
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/config-repo
+    volumes:
+      - ../config-repo:/config-repo:ro
+
+  discovery-service:
+    build:
+      context: ..
+      dockerfile: devops/docker/discovery-service/Dockerfile
+    container_name: bank-poc-discovery-service
+    ports:
+      - "8761:8761"
+    environment:
+      # récupère config depuis config-service
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-service:8888
+      SPRING_CLOUD_CONFIG_USERNAME: config
+      SPRING_CLOUD_CONFIG_PASSWORD: config
+
+  gateway-service:
+    build:
+      context: ..
+      dockerfile: devops/docker/gateway-service/Dockerfile
+    container_name: bank-poc-gateway-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - config-service
+      - discovery-service
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-service:8888
+      SPRING_CLOUD_CONFIG_USERNAME: config
+      SPRING_CLOUD_CONFIG_PASSWORD: config
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+
+  beneficiary-service:
+    build:
+      context: ..
+      dockerfile: devops/docker/beneficiary-service/Dockerfile
+    container_name: bank-poc-beneficiary-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - config-service
+      - discovery-service
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-service:8888
+      SPRING_CLOUD_CONFIG_USERNAME: config
+      SPRING_CLOUD_CONFIG_PASSWORD: config
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+
+  virement-service:
+    build:
+      context: ..
+      dockerfile: devops/docker/virement-service/Dockerfile
+    container_name: bank-poc-virement-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - config-service
+      - discovery-service
+      - beneficiary-service
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-service:8888
+      SPRING_CLOUD_CONFIG_USERNAME: config
+      SPRING_CLOUD_CONFIG_PASSWORD: config
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+
+  chat-bot-service:
+    build:
+      context: ..
+      dockerfile: devops/docker/chat-bot-service/Dockerfile
+    container_name: bank-poc-chat-bot-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - config-service
+      - discovery-service
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-service:8888
+      SPRING_CLOUD_CONFIG_USERNAME: config
+      SPRING_CLOUD_CONFIG_PASSWORD: config
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka

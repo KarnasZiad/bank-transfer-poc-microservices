@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: beneficiary-service
+          uri: lb://beneficiary-service
+          predicates:
+            - Path=/api/beneficiaires/**
+        - id: virement-service
+          uri: lb://virement-service
+          predicates:
+            - Path=/api/virements/**
+        - id: chat-bot-service
+          uri: lb://chat-bot-service
+          predicates:
+            - Path=/api/chat/**

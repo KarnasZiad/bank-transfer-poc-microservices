@@ -1,0 +1,16 @@
+**/target
+**/.classpath
+**/.project
+**/.settings
+**/*.iml
+**/.idea
+**/.vscode
+
+web-frontend/node_modules
+web-frontend/dist
+
+mobile-flutter/.dart_tool
+mobile-flutter/build
+mobile-flutter/.pub-cache
+
+.git
